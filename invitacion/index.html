@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Invitación a BabyRoutine</title>
+<!--
+  Pagina puente del enlace de invitacion. WhatsApp solo enlaza https, y la app
+  se abre con babytracker://unirse?codigo=...: esta pagina hace de puente.
+  No guarda nada ni llama a ningun servidor; el codigo va en la propia URL
+  (?c=CODIGO) y la app comprueba a que familia lleva antes de unirse.
+-->
+<style>
+  :root { color-scheme: light dark; --bg: #FBF7F2; --ink: #2B2622; --muted: #7A7069; --accent: #8069B3; --card: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #14110F; --ink: #F2ECE6; --muted: #A89F98; --accent: #9985C6; --card: #201C19; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--ink);
+         font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 24px; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  svg { display: block; margin: 0 auto 16px; }
+  h1 { font-size: 26px; margin: 0 0 8px; font-weight: 650; }
+  p { margin: 0 0 16px; color: var(--muted); }
+  .code { font-size: 32px; letter-spacing: 4px; font-weight: 700; background: var(--card); border-radius: 16px; padding: 16px; margin: 8px 0 20px; color: var(--ink); user-select: all; }
+  a.button { display: block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 650; border-radius: 999px; padding: 16px; margin-bottom: 20px; }
+  ol { text-align: left; color: var(--muted); padding-left: 22px; margin: 0; }
+  li { margin-bottom: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <svg width="96" height="52" viewBox="0 0 96 52" aria-hidden="true">
+    <g fill="none" stroke-width="7" stroke-linecap="round">
+      <path d="M6 48a42 42 0 0 1 84 0" stroke="#4A7FB5"/>
+      <path d="M16 48a32 32 0 0 1 64 0" stroke="#EC8F7A"/>
+      <path d="M26 48a22 22 0 0 1 44 0" stroke="#EBB040"/>
+      <path d="M36 48a12 12 0 0 1 24 0" stroke="#A98C68"/>
+    </g>
+  </svg>
+  <h1>Te han invitado a BabyRoutine</h1>
+  <div id="con-codigo">
+    <p>Para ver y apuntar el día a día del bebé con el resto de la familia.</p>
+    <div class="code" id="codigo"></div>
+    <a class="button" id="abrir" href="#">Abrir en BabyRoutine</a>
+    <ol>
+      <li>Si la app no se abre, ábrela tú y toca «Tengo un código de invitación».</li>
+      <li>Escribe el código de arriba y crea tu cuenta con tu nombre, email y una contraseña.</li>
+      <li>¿Aún no tienes la app? Pídele el enlace de instalación a quien te ha invitado (de momento solo Android).</li>
+    </ol>
+  </div>
+  <p id="sin-codigo" class="hidden">Este enlace no trae código. Pide a quien te invitó que te lo vuelva a mandar.</p>
+</main>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var code = (params.get('c') || '').replace(/[^0-9a-z]/gi, '').toUpperCase().slice(0, 12);
+    if (code.length < 6) {
+      document.getElementById('con-codigo').className = 'hidden';
+      document.getElementById('sin-codigo').className = '';
+      return;
+    }
+    document.getElementById('codigo').textContent = code;
+    var here = location.href.split('#')[0];
+    // En Android, intent:// abre la app; si no esta instalada, vuelve aqui.
+    var intent = 'intent://unirse?codigo=' + code +
+      '#Intent;scheme=babytracker;package=com.family.babytracker;S.browser_fallback_url=' +
+      encodeURIComponent(here + '#sin-app') + ';end';
+    var android = /android/i.test(navigator.userAgent);
+    document.getElementById('abrir').href = android ? intent : 'babytracker://unirse?codigo=' + code;
+  })();
+</script>
+</body>
+</html>
